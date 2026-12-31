@@ -1106,6 +1106,7 @@ const QUICK_Q=['组件选型','设备选型','运维提效','施工并网','资�
 const PHONE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>';
 const AI_AV_SVG='<div class="msg-av"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9L12 2Z"/><path d="M19 15l.9 2.6L22.5 18.5l-2.6.9L19 22l-.9-2.6L15.5 18.5l2.6-.9L19 15Z"/></svg></div>';
 function initChat(){
+  state.aiPending=0;state.chatTimer=false;
   state.chat=[{role:'ai',html:'<p class="line"><b>您好，我是绿能采 AI 采购顾问</b></p><p class="line">专注光伏四大板块：<b>光伏组件、光伏设备、运维服务、施工团队</b>，可以帮您：</p><ul><li>按项目场景 / 规模 / 预算推荐匹配供应商</li><li>对比产品参数、认证资质与报价区间</li><li>生成询价清单，直接对接源头工厂与施工团队</li></ul><p class="line" style="color:#93A0B3;font-size:11px;margin-top:6px">点击下方快捷提问，或直接描述您的项目需求 👇</p>',cards:[]}];
 }
 function recCard(s){
@@ -1145,7 +1146,7 @@ function renderChat(){
     inner+='</div>';
     html+='<div class="msg-row '+(isMe?'me':'')+'">'+(isMe?'<div class="msg-av">我</div>':AI_AV_SVG)+'<div class="msg-content">'+inner+'</div></div>';
   });
-  if(state.chatTimer)html+='<div class="msg-row">'+AI_AV_SVG+'<div class="msg-content"><div class="bubble typing"><i></i><i></i><i></i></div></div></div>';
+  if(state.aiPending||state.chatTimer)html+='<div class="msg-row">'+AI_AV_SVG+'<div class="msg-content"><div class="bubble typing"><i></i><i></i><i></i></div></div></div>';
   box.innerHTML=html;
   box.scrollTop=box.scrollHeight;
   document.getElementById('chat-quick').innerHTML=QUICK_Q.map(q=>'<button class="q-btn" onclick="sendQuick(\''+q+'\')">'+q+'</button>').join('');
@@ -1156,18 +1157,72 @@ function sendMessage(){
   if(!txt){showToast('请输入您想咨询的问题');return;}
   inp.value='';pushUser(txt);
 }
+/* ===================== DeepSeek 接入 ===================== */
+const DS_CFG={url:'https://api.deepseek.com/chat/completions',key:'sk-57f1b23095e34d34b96bf0417e5d3d9b',model:'deepseek-chat'};
+function aiSystemPrompt(){
+  const rows=SUPPLIERS.map(s=>{
+    const ps=s.products.map(p=>p.name+'（'+p.spec+'）'+p.price+p.unit).join('；');
+    return '['+s.id+'] '+s.name+'｜'+s.cat+'｜'+s.tag+'｜'+s.loc+'｜评分 '+s.score+'｜'+s.headline+'｜代表报价：'+ps+'｜资质：'+s.certs.map(c=>c[0]).join('、')+'｜优势：'+s.adv.join('、')+'｜累计成交 '+s.deals+'，平均响应 '+s.resp+'，回头率 '+s.rebuy+'｜适用：'+s.scene;
+  }).join('\n');
+  return '你是「绿能采」新能源供应商直采平台的 AI 采购顾问，服务光伏行业采购方。平台认证供应商库如下（方括号内为供应商编号）：\n'+rows+
+  '\n回答要求：\n1. 简体中文，专业、简洁、口语化，控制在 220 字以内；用「- 」分点，用 **文字** 加粗关键结论。\n2. 只能依据上面供应商库回答，不得编造不存在的供应商、参数或价格。\n3. 当需要建议采购方联系某几家供应商时，在正文最后单独一行输出：[REC:编号1,编号2]（最多 3 个，编号必须来自上面的列表）；没有推荐就别输出这一行。\n4. 信息不足时先给方向性建议，再追问 1-2 个关键信息（项目规模、所在城市、预算等）。\n5. 不要输出 Markdown 标题、表格和分隔线。';
+}
+function mdToHtml(text){
+  const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const inline=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<b>$1</b>');
+  const lines=String(text||'').replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(l=>l&&!/^[-—*_]{3,}$/.test(l));
+  let out='',inUl=false;
+  lines.forEach(l=>{
+    if(/^([-*•]|\d+[.、)])\s*/.test(l)){
+      if(!inUl){out+='<ul>';inUl=true;}
+      out+='<li>'+inline(l.replace(/^([-*•]|\d+[.、)])\s*/,''))+'</li>';
+    }else{
+      if(inUl){out+='</ul>';inUl=false;}
+      out+='<p class="line">'+inline(l.replace(/^#{1,6}\s*/,''))+'</p>';
+    }
+  });
+  if(inUl)out+='</ul>';
+  return out;
+}
+function parseAIRec(text){
+  let ids=[];
+  const clean=String(text||'').replace(/\[REC\s*[:：]\s*([^\]]*)\]/gi,(m,g)=>{ids=g.split(/[,，、\s]+/).filter(Boolean);return '';}).replace(/\n{3,}/g,'\n\n').trim();
+  return {text:clean,ids:ids.filter(id=>SUPPLIERS.some(s=>s.id===id)).slice(0,3)};
+}
+async function askDeepSeek(messages){
+  const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),45000);
+  try{
+    const r=await fetch(DS_CFG.url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+DS_CFG.key},body:JSON.stringify({model:DS_CFG.model,temperature:0.6,max_tokens:800,stream:false,messages}),signal:ctl.signal});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=await r.json();
+    const t=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+    if(!t)throw new Error('empty');
+    return String(t).trim();
+  }finally{clearTimeout(tm);}
+}
+function aiHistory(){
+  const strip=h=>String(h||'').replace(/<[^>]+>/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
+  return state.chat.slice(-10).map(m=>({role:m.role==='me'?'user':'assistant',content:(m.plain||strip(m.html)).slice(0,500)}));
+}
+function finishAI(ms,html,cards,plain){
+  state.aiPending=Math.max(0,(state.aiPending||1)-1);
+  state.chat.push({role:'ai',html:html,cards:cards||[],plain:plain||undefined});
+  renderChat();
+  const box=document.getElementById('chat-body'),rows=box.querySelectorAll('.msg-row');
+  if(rows.length){const last=rows[rows.length-1];const top=last.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-12;box.scrollTop=Math.max(0,top);}
+}
 function pushUser(text){
-  state.chat.push({role:'me',html:text.replace(/</g,'&lt;')});
-  state.chatTimer=true;renderChat();
-  setTimeout(()=>{
-    state.chatTimer=false;
+  state.chat.push({role:'me',html:text.replace(/</g,'&lt;'),plain:text});
+  const history=[{role:'system',content:aiSystemPrompt()}].concat(aiHistory());
+  state.aiPending=(state.aiPending||0)+1;renderChat();
+  askDeepSeek(history).then(t=>{
+    const p=parseAIRec(t);
+    finishAI(text,mdToHtml(p.text),p.ids,p.text);
+  }).catch(()=>{
     const r=replyFor(text);
-    state.chat.push({role:'ai',html:r.html,cards:r.cards||[]});
-    renderChat();
-    // 回答较长时，优先让 AI 回答的开头（标题）出现在可视区顶部
-    const box=document.getElementById('chat-body'),rows=box.querySelectorAll('.msg-row');
-    if(rows.length){const last=rows[rows.length-1];const top=last.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-12;box.scrollTop=Math.max(0,top);}
-  },650+Math.random()*350);
+    const note='<p class="line" style="color:#93A0B3;font-size:11px;margin-bottom:4px">（AI 服务暂时不可用，已切换为本地顾问规则回答）</p>';
+    finishAI(text,note+r.html,r.cards||[]);
+  });
 }
 function resetChat(){initChat();renderChat();showToast('已开启新的咨询');}
 function askAIWith(q){go('chat');setTimeout(()=>pushUser(q),120);}
