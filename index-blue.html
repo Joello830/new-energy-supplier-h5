@@ -1158,7 +1158,8 @@ function sendMessage(){
   inp.value='';pushUser(txt);
 }
 /* ===================== DeepSeek 接入 ===================== */
-const DS_CFG={url:'https://api.deepseek.com/chat/completions',key:'sk-57f1b23095e34d34b96bf0417e5d3d9b',model:'deepseek-flash'};
+/* API Key 保存在服务端 server.js / .deepseek-key，前端只请求同源 /api/chat（带限流） */
+const DS_CFG={url:'/api/chat',model:'deepseek-flash'};
 function aiSystemPrompt(){
   const rows=SUPPLIERS.map(s=>{
     const ps=s.products.map(p=>p.name+'（'+p.spec+'）'+p.price+p.unit).join('；');
@@ -1190,12 +1191,15 @@ function parseAIRec(text){
   return {text:clean,ids:ids.filter(id=>SUPPLIERS.some(s=>s.id===id)).slice(0,3)};
 }
 async function askDeepSeek(messages){
-  const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),45000);
+  const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),50000);
   try{
-    const r=await fetch(DS_CFG.url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+DS_CFG.key},body:JSON.stringify({model:DS_CFG.model,temperature:0.6,max_tokens:800,stream:false,messages}),signal:ctl.signal});
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    const j=await r.json();
-    const t=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+    const r=await fetch(DS_CFG.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:DS_CFG.model,temperature:0.6,max_tokens:800,stream:false,messages}),signal:ctl.signal});
+    const j=await r.json().catch(()=>null);
+    if(r.status===429){
+      const e=new Error('rate');e.rate=true;e.msg=(j&&j.message)||'提问太频繁了，请稍后再试。';throw e;
+    }
+    if(!r.ok)throw new Error((j&&j.message)||('HTTP '+r.status));
+    const t=j&&j.reply;
     if(!t)throw new Error('empty');
     return String(t).trim();
   }finally{clearTimeout(tm);}
@@ -1218,7 +1222,11 @@ function pushUser(text){
   askDeepSeek(history).then(t=>{
     const p=parseAIRec(t);
     finishAI(text,mdToHtml(p.text),p.ids,p.text);
-  }).catch(()=>{
+  }).catch((err)=>{
+    if(err&&err.rate){
+      finishAI(text,'<p class="line">'+String(err.msg||'提问太频繁了，请稍后再试。').replace(/</g,'&lt;')+'</p>',[]);
+      return;
+    }
     const r=replyFor(text);
     const note='<p class="line" style="color:#93A0B3;font-size:11px;margin-bottom:4px">（AI 服务暂时不可用，已切换为本地顾问规则回答）</p>';
     finishAI(text,note+r.html,r.cards||[]);

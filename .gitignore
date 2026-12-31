@@ -1,0 +1,5 @@
+.deepseek-key
+.workbuddy/
+.wbapp_*.genie
+node_modules/
+*.log

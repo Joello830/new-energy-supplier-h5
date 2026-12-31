@@ -1,0 +1,10 @@
+{
+  "name": "new-energy-supplier-h5",
+  "version": "1.0.0",
+  "private": true,
+  "description": "绿能采新能源供应商采购 H5 + DeepSeek 限流代理",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
