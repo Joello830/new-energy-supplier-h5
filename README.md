@@ -6,9 +6,9 @@
 
 | 文件 | 说明 |
 | --- | --- |
-| `index-blue-v2.html` | **最新版**：蓝绿主题 + 无底部导航栏 + AI 采购顾问页头部返回按钮（主推） |
+| `index.html` / `index-blue-v2.html` | **最新版**：蓝绿主题 + 无底部导航栏 + AI 采购顾问页头部返回按钮（主推，根路径即此版） |
 | `index-blue.html` | 蓝绿主题版（保留底部导航栏） |
-| `index.html` | 橙色原版 |
+| `index-orange.html` | 橙色原版 |
 
 ## 功能
 
@@ -21,6 +21,6 @@
 
 开启 GitHub Pages 后访问：
 
-- 最新版：`https://<你的用户名>.github.io/<仓库名>/index-blue-v2.html`
+- 最新版（根路径）：`https://<你的用户名>.github.io/<仓库名>/`
 - 蓝绿 v1：`https://<你的用户名>.github.io/<仓库名>/index-blue.html`
-- 橙色原版：`https://<你的用户名>.github.io/<仓库名>/`
+- 橙色原版：`https://<你的用户名>.github.io/<仓库名>/index-orange.html`
