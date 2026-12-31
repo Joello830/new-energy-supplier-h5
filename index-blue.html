@@ -1158,7 +1158,7 @@ function sendMessage(){
   inp.value='';pushUser(txt);
 }
 /* ===================== DeepSeek 接入 ===================== */
-const DS_CFG={url:'https://api.deepseek.com/chat/completions',key:'sk-57f1b23095e34d34b96bf0417e5d3d9b',model:'deepseek-chat'};
+const DS_CFG={url:'https://api.deepseek.com/chat/completions',key:'sk-57f1b23095e34d34b96bf0417e5d3d9b',model:'deepseek-flash'};
 function aiSystemPrompt(){
   const rows=SUPPLIERS.map(s=>{
     const ps=s.products.map(p=>p.name+'（'+p.spec+'）'+p.price+p.unit).join('；');
