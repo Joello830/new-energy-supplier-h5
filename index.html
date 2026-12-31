@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#FF5000">
+<title>绿能采 · 新能源供应商直采平台</title>
+<style>
+:root{
+  --orange:#FF5000;
+  --orange-2:#FF7A00;
+  --orange-soft:#FFF1EA;
+  --green:#00B578;
+  --green-soft:#E8F8F2;
+  --blue:#2B6CF6;
+  --bg:#F4F5F7;
+  --card:#FFFFFF;
+  --text:#1D2129;
+  --text-2:#4E5969;
+  --text-3:#86909C;
+  --line:#F0F1F3;
+  --radius:14px;
+  --tabh:62px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#E6E9EF;color:var(--text);font-size:14px;line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,textarea{font-family:inherit;font-size:inherit;outline:none;border:none;background:none;color:inherit}
+button{cursor:pointer}
+img,svg{display:block}
+.phone{
+  position:relative;width:100%;max-width:430px;min-height:100vh;margin:0 auto;
+  background:var(--bg);box-shadow:0 0 40px rgba(20,30,50,.12);overflow:hidden;
+}
+.view{padding-bottom:calc(var(--tabh) + 10px);min-height:100vh;animation:fadeIn .22s ease}
+.view.hidden,.hidden{display:none !important}
+@keyframes fadeIn{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---------- 顶部搜索栏（淘宝风） ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background:linear-gradient(115deg,#FF7A00 0%,#FF5000 58%,#FF3D00 100%);
+  padding:12px 12px 14px;color:#fff;
+}
+.topbar-row{display:flex;align-items:center;gap:9px}
+.logo{font-size:17px;font-weight:800;letter-spacing:-.5px;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.logo .leaf{width:20px;height:20px;flex:none}
+.search-box{
+  flex:1;min-width:0;height:36px;background:#fff;border-radius:18px;display:flex;align-items:center;
+  padding:0 12px;gap:7px;color:var(--text-3);box-shadow:0 2px 8px rgba(160,50,0,.12);
+}
+.search-box input{flex:1;min-width:0;font-size:13px;color:var(--text);background:none}
+.search-box input::placeholder{color:#A5AAB3}
+.search-btn{background:linear-gradient(90deg,#FF7A00,#FF4D00);color:#fff;font-size:12px;font-weight:600;padding:5px 12px;border-radius:14px;white-space:nowrap}
+.icon-btn{width:30px;height:30px;display:grid;place-items:center;color:#fff;flex:none;position:relative}
+.icon-btn .dot{position:absolute;top:2px;right:2px;width:7px;height:7px;background:#FFE600;border-radius:50%;border:1.5px solid #FF5000}
+
+/* ---------- 轮播 Banner ---------- */
+.banner-wrap{margin:10px 12px 0;border-radius:14px;overflow:hidden;position:relative;height:158px;box-shadow:0 6px 18px rgba(31,41,55,.10)}
+.banner{position:absolute;inset:0;display:flex;align-items:center;padding:16px 18px;color:#fff;transition:opacity .45s ease;opacity:0;pointer-events:none}
+.banner.on{opacity:1;pointer-events:auto}
+.banner-1{background:linear-gradient(120deg,#0B8A5C 0%,#12B886 48%,#38D9A9 100%)}
+.banner-2{background:linear-gradient(120deg,#1E40AF 0%,#3B82F6 55%,#60A5FA 100%)}
+.banner-3{background:linear-gradient(120deg,#C2410C 0%,#F97316 55%,#FBBF24 100%)}
+.banner-copy{position:relative;z-index:2;max-width:62%}
+.banner-tag{display:inline-block;font-size:10px;font-weight:700;background:rgba(255,255,255,.24);padding:3px 8px;border-radius:10px;margin-bottom:8px;letter-spacing:.5px}
+.banner h2{margin:0;font-size:20px;line-height:1.25;font-weight:800;letter-spacing:-.3px}
+.banner p{margin:6px 0 10px;font-size:11px;opacity:.92}
+.banner-cta{display:inline-flex;align-items:center;gap:3px;background:transparent;color:#fff;font-size:11.5px;font-weight:700;padding:0;border-radius:0;letter-spacing:.2px}
+.banner-art{position:absolute;right:-4px;bottom:-6px;width:160px;height:150px;z-index:1;opacity:.95}
+.dots{position:absolute;bottom:10px;right:16px;display:flex;gap:5px;z-index:3}
+.dots i{width:6px;height:6px;border-radius:4px;background:rgba(255,255,255,.45);transition:width .25s,background .25s}
+.dots i.on{width:16px;background:#fff}
+
+/* ---------- 卡片与板块标题 ---------- */
+.card{margin:10px 12px 0;background:var(--card);border-radius:var(--radius);box-shadow:0 2px 12px rgba(20,30,50,.04)}
+/* ---------- 板块标题与筛选 ---------- */
+.section-head{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 8px}
+.section-title{font-size:16px;font-weight:800;display:flex;align-items:center;gap:6px}
+.section-title:before{content:"";width:4px;height:16px;border-radius:2px;background:linear-gradient(180deg,var(--orange-2),var(--orange))}
+.section-more{font-size:11px;color:var(--text-3);display:flex;align-items:center;gap:2px}
+.chips{display:flex;gap:7px;padding:0 12px 10px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:6px 12px;border-radius:15px;background:#fff;color:var(--text-2);font-size:12px;border:1px solid #ECEEF1;transition:.2s}
+.chip.on{background:var(--orange-soft);color:var(--orange);border-color:#FFC8AE;font-weight:700}
+
+/* ---------- 供应商卡片 ---------- */
+.sup-list{padding:0 12px;display:flex;flex-direction:column;gap:10px}
+.sup-card{
+  background:#fff;border-radius:14px;padding:12px;display:flex;gap:11px;
+  box-shadow:0 2px 12px rgba(20,30,50,.04);cursor:pointer;transition:transform .15s,box-shadow .15s;
+}
+.sup-card:active{transform:scale(.99)}
+.sup-thumb{width:96px;height:96px;border-radius:10px;flex:none;position:relative;overflow:hidden}
+.sup-thumb svg{width:100%;height:100%}
+.thumb-badge{position:absolute;left:0;top:0;background:rgba(0,0,0,.42);color:#fff;font-size:9px;padding:2px 6px;border-bottom-right-radius:8px;backdrop-filter:blur(4px)}
+.sup-info{flex:1;min-width:0;display:flex;flex-direction:column}
+.sup-name{font-size:14px;font-weight:800;line-height:1.3;display:flex;align-items:center;gap:5px}
+.sup-name .ellipsis{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{font-size:9px;font-weight:700;padding:1.5px 5px;border-radius:4px;white-space:nowrap;flex:none}
+.badge.power{background:linear-gradient(90deg,#FFF0D6,#FFD79A);color:#9A5400}
+.badge.verify{background:var(--green-soft);color:#008C5E}
+.badge.ai{background:#EEF3FF;color:#2B6CF6}
+.sup-desc{font-size:11px;color:var(--text-3);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag-row{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.mini-tag{font-size:9.5px;color:var(--text-2);background:#F5F6F8;padding:2px 6px;border-radius:4px}
+.sup-meta{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:7px}
+.rating{color:var(--orange);font-size:11px;font-weight:700;display:flex;align-items:center;gap:2px}
+.rating small{color:var(--text-3);font-weight:400;margin-left:3px}
+.ask-btn{background:linear-gradient(90deg,#FF7A00,#FF5000);color:#fff;font-size:11px;font-weight:700;padding:5px 11px;border-radius:12px;box-shadow:0 3px 8px rgba(255,80,0,.22)}
+.loc{font-size:10px;color:var(--text-3);display:flex;align-items:center;gap:2px;margin-top:4px}
+.empty{padding:40px 16px;text-align:center;color:var(--text-3);font-size:13px}
+
+/* ---------- 底部 TabBar ---------- */
+.tabbar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;height:var(--tabh);
+  background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-top:1px solid #ECEEF1;
+  display:flex;z-index:50;padding-bottom:env(safe-area-inset-bottom);
+}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--text-3);font-size:10px;position:relative}
+.tab svg{width:22px;height:22px}
+.tab.on{color:var(--orange);font-weight:700}
+.tab .red-dot{position:absolute;top:7px;right:calc(50% - 16px);width:7px;height:7px;background:#FF3B30;border-radius:50%;border:1.5px solid #fff}
+.tab.ai-tab .tab-ico{background:linear-gradient(135deg,#FF7A00,#FF5000);width:36px;height:36px;border-radius:13px;display:grid;place-items:center;margin-top:-10px;box-shadow:0 4px 12px rgba(255,80,0,.3)}
+.tab.ai-tab .tab-ico svg{width:21px;height:21px;color:#fff}
+
+/* ---------- 详情页 ---------- */
+.detail-view{padding-bottom:78px;min-height:100vh;background:var(--bg)}
+.detail-hero{height:208px;position:relative;overflow:hidden;color:#fff}
+.detail-hero-bg{position:absolute;inset:0}
+.detail-hero-bg svg{width:100%;height:100%}
+.detail-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.24) 0%,rgba(0,0,0,0) 40%,rgba(0,0,0,.52) 100%)}
+.hero-ops{position:absolute;top:12px;left:12px;right:12px;z-index:3;display:flex;justify-content:space-between}
+.round-btn{width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.32);backdrop-filter:blur(6px);color:#fff;display:grid;place-items:center}
+.hero-title-wrap{position:absolute;left:16px;right:16px;bottom:14px;z-index:3}
+.hero-title-wrap h1{margin:0;font-size:18px;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.2)}
+.hero-title-wrap p{margin:5px 0 0;font-size:11px;opacity:.92}
+.detail-main{background:#fff;margin:0;border-radius:18px 18px 0 0;position:relative;z-index:2;padding:16px 14px 14px}
+.d-shop-row{display:flex;align-items:center;gap:10px}
+.d-logo{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:none;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.d-logo svg{width:28px;height:28px}
+.d-shop-name{font-size:16px;font-weight:800;flex:1}
+.d-shop-sub{font-size:11px;color:var(--text-3);margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;background:#FAFAFB;border-radius:10px;padding:10px 4px}
+.stat{text-align:center;position:relative}
+.stat:not(:last-child):after{content:"";position:absolute;right:0;top:6px;bottom:6px;width:1px;background:#EAECEF}
+.stat b{font-size:15px;font-weight:800;color:var(--text)}
+.stat span{display:block;font-size:10px;color:var(--text-3);margin-top:2px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.info-cell{font-size:11.5px;display:flex;gap:6px;color:var(--text-2)}
+.info-cell label{color:var(--text-3);flex:none}
+.detail-tabs{display:flex;background:#fff;margin-top:8px;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line)}
+.detail-tab{flex:1;text-align:center;padding:12px 0;font-size:13px;color:var(--text-2);position:relative}
+.detail-tab.on{color:var(--orange);font-weight:800}
+.detail-tab.on:after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:22px;height:3px;border-radius:2px;background:var(--orange)}
+.detail-panel{background:#fff;margin-top:8px;padding:14px}
+.panel-h{font-size:14px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.panel-h span{font-size:11px;color:var(--text-3);font-weight:400}
+.prod-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.prod-item:last-child{border-bottom:none;padding-bottom:0}
+.prod-img{width:74px;height:74px;border-radius:9px;overflow:hidden;flex:none}
+.prod-img svg{width:100%;height:100%}
+.prod-body{flex:1;min-width:0}
+.prod-name{font-size:13px;font-weight:700;line-height:1.35}
+.prod-spec{font-size:10.5px;color:var(--text-3);margin:3px 0 6px}
+.prod-bottom{display:flex;align-items:baseline;justify-content:space-between}
+.price{color:var(--orange);font-weight:800;font-size:14px}
+.price small{font-size:10px;font-weight:500}
+.prod-ask{font-size:10.5px;color:var(--orange);border:1px solid #FFC8AE;background:var(--orange-soft);padding:3px 9px;border-radius:11px;font-weight:700}
+.cert-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.cert-item{display:flex;align-items:center;gap:8px;background:#F8FAFC;border:1px solid #EDF0F4;border-radius:9px;padding:9px}
+.cert-item svg{color:var(--green);flex:none}
+.cert-item b{display:block;font-size:11.5px}
+.cert-item span{font-size:10px;color:var(--text-3)}
+.about-text{font-size:12.5px;color:var(--text-2);line-height:1.75}
+.about-text p{margin:0 0 10px}
+.adv-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.adv{background:var(--green-soft);color:#008C5E;font-size:10.5px;padding:4px 9px;border-radius:6px;font-weight:600}
+.review-item{padding:10px 0;border-bottom:1px solid var(--line)}
+.review-item:last-child{border:none}
+.review-top{display:flex;justify-content:space-between;font-size:11px;color:var(--text-3)}
+.review-top b{color:var(--text-2)}
+.review-txt{font-size:12px;color:var(--text-2);margin-top:5px;line-height:1.6}
+.d-bar{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;height:70px;
+  background:#fff;border-top:1px solid #ECEEF1;display:flex;align-items:center;gap:8px;padding:0 12px;z-index:60;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.d-bar-btn{flex:1;height:42px;border-radius:21px;font-size:13px;font-weight:800;text-align:center;display:flex;align-items:center;justify-content:center;gap:5px}
+.d-bar-btn.fav{flex:0 0 56px;background:#F6F7F9;color:var(--text-2);flex-direction:column;gap:1px;font-size:10px;font-weight:500;height:44px;border-radius:12px}
+.d-bar-btn.fav.on{color:var(--orange)}
+.d-bar-btn.outline{background:var(--orange-soft);color:var(--orange);border:1px solid #FFC8AE}
+.d-bar-btn.primary{background:linear-gradient(90deg,#FF7A00,#FF5000);color:#fff;box-shadow:0 4px 12px rgba(255,80,0,.25)}
+
+/* ---------- AI 客服页 ---------- */
+#view-chat:not(.hidden){display:flex;flex-direction:column;height:100vh;padding-bottom:var(--tabh)}
+.chat-head{
+  background:linear-gradient(115deg,#FF7A00,#FF5000);color:#fff;padding:12px 14px;
+  display:flex;align-items:center;gap:10px;flex:none;
+}
+.ai-avatar{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.22);display:grid;place-items:center;flex:none}
+.ai-avatar svg{width:22px;height:22px}
+.chat-head b{font-size:15px;display:block}
+.chat-head small{font-size:10.5px;opacity:.9;display:flex;align-items:center;gap:4px}
+.online-dot{width:6px;height:6px;background:#9DFFCB;border-radius:50%;display:inline-block}
+.chat-body{flex:1;overflow-y:auto;padding:14px 12px 10px;background:var(--bg);scroll-behavior:smooth}
+.chat-time{text-align:center;font-size:10px;color:var(--text-3);margin:2px 0 12px}
+.msg-row{display:flex;gap:8px;margin-bottom:14px;align-items:flex-start}
+.msg-row.me{flex-direction:row-reverse}
+.msg-av{width:30px;height:30px;border-radius:10px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#FF8A00,#FF5000);color:#fff;font-size:12px;font-weight:800}
+.msg-row.me .msg-av{background:#2B6CF6}
+.msg-content{min-width:0;max-width:calc(100% - 38px);display:flex;flex-direction:column;align-items:flex-start}
+.msg-row.me .msg-content{align-items:flex-end}
+.bubble{
+  max-width:100%;width:fit-content;background:#fff;padding:10px 12px;border-radius:4px 14px 14px 14px;
+  font-size:12.5px;line-height:1.65;color:var(--text-2);box-shadow:0 2px 8px rgba(0,0,0,.04);
+  word-break:break-word;
+}
+.msg-row.me .bubble{background:linear-gradient(135deg,#FF7A00,#FF5000);color:#fff;border-radius:14px 4px 14px 14px;box-shadow:0 3px 10px rgba(255,80,0,.18)}
+.bubble b{color:var(--text)}
+.bubble .line{margin:0 0 6px}
+.bubble .line:last-child{margin-bottom:0}
+.bubble ul{margin:4px 0 4px;padding-left:16px}
+.bubble li{margin:3px 0}
+.typing{display:flex;gap:4px;align-items:center;padding:14px 16px}
+.typing i{width:6px;height:6px;background:#C9CDD4;border-radius:50%;animation:blink 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.18s}
+.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.quick-q{display:flex;flex-wrap:wrap;gap:7px;padding:0 0 12px}
+.q-btn{background:#fff;border:1px solid #FFD8C4;color:#E85600;font-size:11.5px;padding:6px 11px;border-radius:14px;box-shadow:0 2px 6px rgba(255,80,0,.05)}
+.rec-card{background:#FAFAFB;border:1px solid #ECEEF1;border-radius:10px;padding:9px;margin-top:9px;display:flex;gap:9px;align-items:center;cursor:pointer}
+.rec-card:active{background:#FFF4EE}
+.rec-thumb{width:46px;height:46px;border-radius:8px;overflow:hidden;flex:none}
+.rec-thumb svg{width:100%;height:100%}
+.rec-info{flex:1;min-width:0}
+.rec-info b{font-size:12px;color:var(--text);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-info span{font-size:10px;color:var(--text-3);display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-go{font-size:10px;color:var(--orange);font-weight:700;flex:none}
+.chat-input-bar{
+  flex:none;background:#fff;border-top:1px solid #ECEEF1;padding:8px 10px;display:flex;align-items:center;gap:8px;
+}
+.chat-input{flex:1;height:36px;background:#F4F5F7;border-radius:18px;padding:0 12px;font-size:13px;color:var(--text)}
+.chat-send{width:38px;height:36px;border-radius:18px;background:linear-gradient(135deg,#FF7A00,#FF5000);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 3px 8px rgba(255,80,0,.25)}
+.chat-send:disabled{opacity:.5}
+
+/* ---------- Toast / Modal ---------- */
+#toast{
+  position:fixed;left:50%;bottom:130px;transform:translateX(-50%) translateY(10px);
+  background:rgba(29,33,41,.9);color:#fff;font-size:12.5px;padding:9px 16px;border-radius:20px;
+  z-index:100;opacity:0;pointer-events:none;transition:.25s;max-width:80%;text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;display:flex;align-items:flex-end;justify-content:center}
+.modal-box{width:100%;max-width:430px;background:#fff;border-radius:18px 18px 0 0;padding:18px 16px 22px;animation:slideUp .25s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
+.modal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.modal-h b{font-size:16px}
+.modal-h button{color:var(--text-3);font-size:20px;line-height:1}
+.field{margin-bottom:11px}
+.field label{display:block;font-size:11.5px;color:var(--text-3);margin-bottom:5px}
+.field input,.field textarea{width:100%;background:#F6F7F9;border-radius:9px;padding:9px 11px;font-size:13px;color:var(--text);border:1px solid transparent}
+.field input:focus,.field textarea:focus{border-color:#FFC8AE;background:#fff}
+.field textarea{height:66px;resize:none}
+.modal-submit{width:100%;height:42px;border-radius:21px;background:linear-gradient(90deg,#FF7A00,#FF5000);color:#fff;font-weight:800;font-size:14px;box-shadow:0 4px 12px rgba(255,80,0,.25)}
+.result-tip{background:#F7F9FC;border-radius:10px;padding:10px;font-size:11px;color:var(--text-3);margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="phone" id="app">
+
+  <!-- ============ 首页 ============ -->
+  <section class="view" id="view-home">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="logo"><svg class="leaf" viewBox="0 0 24 24" fill="none"><path d="M20 4C10 4 4 9 4 17c0 1.2.2 2.3.6 3.3L4 22l2.2-.8c1 .4 2.1.6 3.3.6 8 0 13-6 13-16v-1.2H20Z" fill="#fff" opacity=".95"/><path d="M8 18c2.5-4.5 6-7 10-9" stroke="#FF5000" stroke-width="2" stroke-linecap="round"/></svg>绿能采</div>
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#86909C" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="home-search" type="search" placeholder="搜光伏组件 / 逆变器 / 运维 / 施工">
+          <button class="search-btn" onclick="doSearch()">搜索</button>
+        </div>
+        <button class="icon-btn" onclick="go('chat')" title="AI 客服">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg>
+          <i class="dot"></i>
+        </button>
+      </div>
+    </header>
+
+    <div class="banner-wrap" id="banner-wrap">
+      <div class="banner banner-1 on" data-slide="0">
+        <div class="banner-copy"><div class="banner-tag">源头工厂直采节</div><h2>高效 N 型光伏组件<br>低至 ¥1.42 / W</h2><p>一线厂商 · 质保 25 年 · 支持验厂</p><span class="banner-cta" onclick="openDetail('jy')">立即查看 ›</span></div>
+        <div class="banner-art" id="banner-art-0"></div>
+      </div>
+      <div class="banner banner-2" data-slide="1">
+        <div class="banner-copy"><div class="banner-tag">光伏设备专区</div><h2>逆变器 / 支架 / 线缆<br>一站式配齐</h2><p>源头工厂直供 · 认证齐全 · 48h 报价</p><span class="banner-cta" onclick="openDetail('vt')">立即查看 ›</span></div>
+        <div class="banner-art" id="banner-art-1"></div>
+      </div>
+      <div class="banner banner-3" data-slide="2">
+        <div class="banner-copy"><div class="banner-tag">运维 · 施工服务</div><h2>电站运维 &amp; EPC 施工<br>一键对接专业团队</h2><p>2 小时响应 · 全国可调度 · 并网代办</p><span class="banner-cta" onclick="openDetail('jn')">立即查看 ›</span></div>
+        <div class="banner-art" id="banner-art-2"></div>
+      </div>
+      <div class="dots" id="banner-dots"><i class="on"></i><i></i><i></i></div>
+    </div>
+
+    <div class="card" style="padding:12px 14px;display:flex;align-items:center;gap:10px;background:linear-gradient(100deg,#FFF6EE,#FFF0E6)">
+      <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#FF7A00,#FF5000);color:#fff;display:grid;place-items:center;flex:none"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h7l-1 8 10-12h-7l0-8Z" stroke-linejoin="round"/></svg></div>
+      <div style="flex:1;min-width:0"><b style="font-size:12.5px">不确定怎么选型？问问 AI 采购助手</b><div style="font-size:10.5px;color:var(--text-3);margin-top:2px">组件 / 设备 / 运维 / 施工，输入需求自动匹配</div></div>
+      <button style="background:var(--orange);color:#fff;font-size:11px;font-weight:700;padding:6px 11px;border-radius:13px;white-space:nowrap" onclick="go('chat')">去咨询</button>
+    </div>
+
+    <div class="section-head"><div class="section-title">精选实力供应商</div><div class="section-more" id="home-count"></div></div>
+    <div class="chips" id="home-chips"></div>
+    <div class="sup-list" id="home-list"></div>
+    <div style="text-align:center;font-size:11px;color:var(--text-3);padding:20px 0 8px">— 已展示全部认证供应商 —</div>
+  </section>
+
+  <!-- ============ AI 客服页 ============ -->
+  <section class="view hidden" id="view-chat">
+    <div class="chat-head">
+      <div class="ai-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4M2 13h2M20 13h2M9 13h.01M15 13h.01M9 17h6"/></svg></div>
+      <div style="flex:1"><b>绿能采 AI 采购助手</b><small><i class="online-dot"></i> 在线 · 专属新能源选型与询价顾问</small></div>
+      <button class="icon-btn" onclick="resetChat()" title="清空对话"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+    </div>
+    <div class="chat-body" id="chat-body"></div>
+    <div class="chat-input-bar">
+      <button class="icon-btn" style="color:var(--text-3)" onclick="sendQuick('推荐靠谱供应商')" title="快捷提问"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.9c-.9.8-1.7 1.2-1.7 2.3M12 17h.01"/></svg></button>
+      <input class="chat-input" id="chat-input" placeholder="输入采购需求，如：100MW 光伏组件选型">
+      <button class="chat-send" id="chat-send" onclick="sendMessage()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg></button>
+    </div>
+  </section>
+
+  <!-- ============ 供应商详情页 ============ -->
+  <section class="view detail-view hidden" id="view-detail">
+    <div class="detail-hero">
+      <div class="detail-hero-bg" id="detail-hero-bg"></div>
+      <div class="hero-ops">
+        <button class="round-btn" onclick="back()"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button class="round-btn" onclick="go('chat')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4M9 13h.01M15 13h.01"/></svg></button>
+      </div>
+      <div class="hero-title-wrap"><h1 id="d-hero-title"></h1><p id="d-hero-sub"></p></div>
+    </div>
+    <div class="detail-main" id="detail-main"></div>
+    <div class="detail-tabs" id="detail-tabs">
+      <div class="detail-tab on" data-tab="products" onclick="switchDetailTab('products')">主营产品</div>
+      <div class="detail-tab" data-tab="certs" onclick="switchDetailTab('certs')">资质认证</div>
+      <div class="detail-tab" data-tab="about" onclick="switchDetailTab('about')">企业介绍</div>
+      <div class="detail-tab" data-tab="reviews" onclick="switchDetailTab('reviews')">采购评价</div>
+    </div>
+    <div class="detail-panel" id="detail-panel"></div>
+    <div class="d-bar">
+      <button class="d-bar-btn fav" id="d-fav-btn" onclick="toggleFav()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2Z"/></svg><span>收藏</span></button>
+      <button class="d-bar-btn outline" onclick="askAIAboutSupplier()">AI 询价</button>
+      <button class="d-bar-btn primary" onclick="openInquiryModal()">联系供应商</button>
+    </div>
+  </section>
+
+  <!-- ============ 搜索结果页 ============ -->
+  <section class="view hidden" id="view-search">
+    <header class="topbar"><div class="topbar-row">
+      <button class="icon-btn" onclick="back()"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button>
+      <div class="search-box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#86909C" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="result-search" type="search"><button class="search-btn" onclick="doSearch(true)">搜索</button></div>
+    </div></header>
+    <div class="section-head"><div class="section-title" id="search-title">搜索结果</div><div class="section-more" onclick="go('chat')">让 AI 帮我找 ›</div></div>
+    <div class="sup-list" id="search-list"></div>
+  </section>
+
+  <!-- ============ 底部导航 ============ -->
+  <nav class="tabbar" id="tabbar">
+    <div class="tab on" data-view="home" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V10Z"/></svg><span>首页</span></div>
+    <div class="tab ai-tab" data-view="chat" onclick="go('chat')"><div class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4M9 13h.01M15 13h.01M9 17h6"/></svg></div><span>AI 客服</span></div>
+  </nav>
+
+  <div id="toast"></div>
+  <div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()">
+    <div class="modal-box">
+      <div class="modal-h"><b id="modal-title">发送询价单</b><button onclick="closeModal()">×</button></div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===================== 基础数据 ===================== */
+const CATS = [
+  {id:'组件',name:'光伏组件',color:'#F59E0B',ico:'sun'},
+  {id:'光伏设备',name:'光伏设备',color:'#2B6CF6',ico:'wave'},
+  {id:'运维',name:'运维服务',color:'#14B8A6',ico:'tool'},
+  {id:'施工团队',name:'施工团队',color:'#F97316',ico:'build'}
+];
+
+const SUPPLIERS = [
+  {
+    id:'jy',name:'晶曜光伏科技',short:'晶曜',cat:'组件',art:'panel',
+    grad:['#0B8A5C','#27C58D'],tag:'源头工厂',
+    headline:'N 型 TOPCon 高效组件 · 25 年功率质保',
+    desc:'主营 N 型 TOPCon 单晶组件、BIPV 建筑光伏一体化与单晶硅片',
+    loc:'江苏 · 常州',score:4.9,deals:'2.6亿+',resp:'8 分钟',rebuy:'46%',
+    founded:'2012 年',capital:'5.8 亿元',staff:'1200+ 人',output:'15 GW / 年',
+    tags:['TOPCon 2.0','TÜV 认证','支持验厂','质保 25 年'],
+    certs:[['ISO 9001','质量管理体系认证'],['TÜV Rheinland','组件可靠性认证'],['CQC 金太阳','中国质量认证'],['UL 61730','北美市场准入']],
+    products:[
+      {name:'JY-N72 650W N型 TOPCon 组件',spec:'双面双玻 / 转换效率 23.2% / 1500V',price:'¥1.42',unit:'/W'},
+      {name:'JY-BIPV 建筑光伏一体化组件',spec:'彩钢瓦适配 / 防火 A 级 / 定制尺寸',price:'¥2.60',unit:'/W'},
+      {name:'JY-M10 大尺寸单晶硅片',spec:'182mm×210mm / 厚度 130μm',price:'¥3.15',unit:'/片'}
+    ],
+    about:'晶曜光伏科技成立于 2012 年，坐落于江苏常州新能源产业园，是专注高效晶硅光伏组件研发与智能制造的国家高新技术企业。公司拥有 6 座智能化工厂、全流程 MES 追溯系统，产品远销欧洲、东南亚及中东等 60 余个国家和地区。',
+    adv:['源头工厂直供','支持第三方验货','提供可融资性认证报告','工程案例 380+'],
+    reviews:[['中电建·华东项目部','批量采购 80MW 组件，发电量实测高于标称 2.1%，交付准时。','5.0'],['阳光EPC 工程公司','技术支持响应快，提供完整认证包与质保函，复购 3 次。','4.9']]
+  },
+  {
+    id:'yn',name:'曜能光伏科技',short:'曜能',cat:'组件',art:'panel',
+    grad:['#1E3A8A','#3B82F6'],tag:'实力商家',
+    headline:'HJT 异质结组件 · 720W 超高功率',
+    desc:'主营 HJT 异质结组件、BC 背接触组件与轻质柔性组件',
+    loc:'浙江 · 嘉兴',score:4.8,deals:'1.4亿+',resp:'11 分钟',rebuy:'42%',
+    founded:'2015 年',capital:'3.6 亿元',staff:'760+ 人',output:'9 GW / 年',
+    tags:['HJT 异质结','720W 高功率','双面率 90%','IEC 认证'],
+    certs:[['ISO 9001','质量管理体系'],['TÜV Rheinland','组件可靠性认证'],['IEC 61215 / 61730','国际电工标准'],['CQC','中国质量认证']],
+    products:[
+      {name:'YN-H72 720W HJT 异质结组件',spec:'转换效率 24.3% / 双面率 90% / 温度系数 -0.24%/℃',price:'¥1.58',unit:'/W'},
+      {name:'YN-BC66 660W 背接触组件',spec:'无栅线正面 / 高效美观 / 适配分布式屋顶',price:'¥1.66',unit:'/W'},
+      {name:'YN-Flex 轻质柔性组件',spec:'重量 4.2kg/㎡ / 可弯曲 / 适配彩钢瓦与异形屋面',price:'¥3.20',unit:'/W'}
+    ],
+    about:'曜能光伏科技专注于高效光伏电池与组件的研发制造，拥有 HJT 异质结与 BC 背接触两条高效电池产线，产品广泛用于工商业分布式、户用及对美观度要求较高的建筑场景。',
+    adv:['提供组件选型与排布方案','支持小批量试样','EL 全检出货','25 年线性功率质保'],
+    reviews:[['浙能分布式项目','HJT 组件弱光表现好，屋顶装机容量提升明显。','4.9'],['华东组件经销商','轻质柔性组件在彩钢瓦项目上很受欢迎，交付稳定。','4.8']]
+  },
+  {
+    id:'vt',name:'伏特逆变技术',short:'伏特',cat:'光伏设备',art:'inverter',
+    grad:['#3730A3','#6366F1'],tag:'源头工厂',
+    headline:'组串 / 集中式 / 户用光伏逆变器全系列',
+    desc:'主营 10kW-500kW 并网逆变器、智能汇流箱与光伏电站监控系统',
+    loc:'安徽 · 合肥',score:4.8,deals:'9600万+',resp:'12 分钟',rebuy:'41%',
+    founded:'2014 年',capital:'2.1 亿元',staff:'540+ 人',output:'8 GW / 年',
+    tags:['98.8% 最大效率','CGC 认证','IP66','一机一码'],
+    certs:[['CGC','金太阳认证'],['TÜV VDE 4105','德国并网认证'],['CE / EN 50549','欧盟并网标准'],['ISO 9001','质量管理体系']],
+    products:[
+      {name:'VT-110kW 组串式并网逆变器',spec:'8 路 MPPT / 最大效率 98.8% / AFCI',price:'¥0.28',unit:'/W'},
+      {name:'VT-500kW 集中式逆变器',spec:'液冷散热 / 支持 1500V 系统 / 高海拔适配',price:'¥0.21',unit:'/W'},
+      {name:'VT-10kW 户用并网逆变器',spec:'单相 220V / 最大效率 98.2% / 静音自然散热',price:'¥0.55',unit:'/W'}
+    ],
+    about:'伏特逆变技术专注光伏逆变与电力电子变换设备 12 年，研发团队来自行业头部企业，产品覆盖大型地面电站、工商业屋顶及户用光伏场景，配套自研云监控平台，累计装机突破 18GW。',
+    adv:['5 年标准质保可延至 10 年','24h 备机替换','支持 OEM/ODM','并网调试指导'],
+    reviews:[['皖北光伏 EPC','逆变器发电效率表现优异，MPPT 追踪稳定，故障率极低。','4.9'],['海外分销客户','认证齐全，清关资料提供及时，包装防损做得好。','4.8']]
+  },
+  {
+    id:'jn',name:'洁能智维服务',short:'洁能',cat:'运维',art:'ops',
+    grad:['#0F766E','#14B8A6'],tag:'认证服务商',
+    headline:'光伏电站智能运维 · 无人机巡检 + 组件清洗',
+    desc:'提供电站智能监控、无人机热斑巡检、机器人清洗与发电量保底托管',
+    loc:'江苏 · 苏州',score:4.9,deals:'6800万+',resp:'15 分钟',rebuy:'58%',
+    founded:'2014 年',capital:'6000 万元',staff:'480+ 人',output:'在运容量 4.2 GW',
+    tags:['7×24 监控','无人机巡检','清洗机器人','发电量保底'],
+    certs:[['ISO 9001','运维服务体系认证'],['TÜV','光伏电站运维服务认证'],['承装（修、试）','电力设施许可证四级'],['CQC','电站检测评估能力']],
+    products:[
+      {name:'JN-电站智能运维托管（年度）',spec:'7×24 监控 / 月度报告 / 故障 2 小时响应 / 发电量保底',price:'¥0.018',unit:'/W·年'},
+      {name:'JN-无人机热斑巡检',spec:'双光红外 / AI 缺陷识别 / 3 个工作日出报告',price:'¥3800',unit:'/MW·次'},
+      {name:'JN-光伏组件清洗机器人',spec:'无水自走式清扫 / 适配 182、210 组件 / 远程调度',price:'¥1.2万',unit:'/台'}
+    ],
+    about:'洁能智维服务是专注光伏电站后市场服务的第三方运维商，自研智能运维平台与清洗机器人，服务网络覆盖全国 26 个省市，托管电站类型涵盖工商业分布式、地面集中式与农光互补项目。',
+    adv:['2 小时故障响应','发电量保底承诺','全国 26 个服务网点','可接存量电站托管'],
+    reviews:[['华东分布式电站业主','托管一年发电量提升 4.8%，清洗和消缺都很及时。','5.0'],['新能源投资方','无人机巡检报告专业，热斑和隐裂定位准确。','4.9']]
+  },
+  {
+    id:'al',name:'安澜光伏运维',short:'安澜',cat:'运维',art:'ops',
+    grad:['#115E59','#2DD4BF'],tag:'认证服务商',
+    headline:'第三方光伏运维 · 检测评估 / 技改增效 / 备件供应',
+    desc:'提供电站健康度检测、组件隐裂排查、存量电站技改与备品备件供应',
+    loc:'山东 · 济南',score:4.7,deals:'4200万+',resp:'20 分钟',rebuy:'49%',
+    founded:'2017 年',capital:'3000 万元',staff:'260+ 人',output:'服务电站 800+ 座',
+    tags:['第三方检测','EL 隐裂排查','技改增效','备件供应'],
+    certs:[['ISO 9001','运维服务体系认证'],['承装（修、试）','电力设施许可证四级'],['CNAS 合作实验室','检测结果互认'],['CQC','电站检测评估能力']],
+    products:[
+      {name:'AL-电站健康度检测评估',spec:'EL / IV 曲线 / 红外热成像 / 发电量对标分析',price:'¥1200',unit:'/MW·次'},
+      {name:'AL-组件隐裂 EL 检测',spec:'夜间 EL 成像 / 隐裂与碎片定位 / 赔付定责报告',price:'¥980',unit:'/MW·次'},
+      {name:'AL-存量电站技改增效',spec:'组串优化 / 逆变器替换 / 汇流改造 / 增效测算',price:'面议',unit:''}
+    ],
+    about:'安澜光伏运维是一家第三方光伏检测与技改服务商，拥有专业检测车队与备件仓，为电站业主、保险机构与投资方提供客观的电站健康度评估、缺陷定责与技改增效方案。',
+    adv:['48 小时出具检测报告','检测数据客观可追溯','备件现货供应','支持保险定损合作'],
+    reviews:[['华北电站业主','EL 检测定位出 300 多块隐裂组件，技改后发电量回升 3.6%。','4.8'],['保险公估机构','检测流程规范，报告数据详实，采信度高。','4.7']]
+  },
+  {
+    id:'zf',name:'中伏电力建设',short:'中伏',cat:'施工团队',art:'build',
+    grad:['#C2410C','#FB923C'],tag:'施工总包',
+    headline:'光伏 EPC 总承包 · 地面电站 / 工商业分布式',
+    desc:'具备电力工程施工总承包资质，承建地面集中式电站、农光互补与工商业屋顶项目',
+    loc:'江苏 · 南京',score:4.8,deals:'5.2亿+',resp:'30 分钟',rebuy:'55%',
+    founded:'2009 年',capital:'5.0 亿元',staff:'1800+ 人',output:'累计并网 6.8 GW',
+    tags:['EPC 总包','电力总承包二级','并网代办','工程质保 2 年'],
+    certs:[['电力工程施工总承包','二级资质'],['承装（修、试）','电力设施许可证二级'],['ISO 45001','职业健康安全管理'],['安全生产许可证','住建部门核发']],
+    products:[
+      {name:'ZF-地面集中式电站 EPC 总包',spec:'交钥匙工程 / 含设计、采购、施工、并网与质保',price:'¥3.20',unit:'/W 起'},
+      {name:'ZF-工商业屋顶分布式 EPC',spec:'勘察设计 / 结构加固 / 防水施工 / 并网一站式',price:'¥2.60',unit:'/W 起'},
+      {name:'ZF-农光 / 渔光互补电站施工',spec:'大跨度支架基础 / 水面施工专项方案 / 渔业协调',price:'面议',unit:''}
+    ],
+    about:'中伏电力建设成立于 2009 年，具备电力工程施工总承包二级资质，拥有自有施工班组与大型吊装设备，业务覆盖地面集中式电站、农光渔光互补、工商业屋顶分布式等类型，累计并网容量 6.8GW。',
+    adv:['交钥匙总包，节点付款','并网手续全程代办','工程质保 2 年 + 终身维保咨询','可提供履约保函'],
+    reviews:[['苏北农光互补项目','50MW 项目按期并网，施工组织规范，安全零事故。','4.9'],['华东制造企业业主','屋顶项目从设计到并网 75 天完成，防水处理到位。','4.8']]
+  },
+  {
+    id:'hs',name:'恒晟光伏支架',short:'恒晟',cat:'光伏设备',art:'rack',
+    grad:['#334155','#64748B'],tag:'源头工厂',
+    headline:'跟踪支架 / 固定支架 / 柔性支架一站式供应',
+    desc:'主营平单轴跟踪支架、热镀锌固定支架与柔性索结构支架',
+    loc:'河北 · 沧州',score:4.7,deals:'1.2亿+',resp:'14 分钟',rebuy:'43%',
+    founded:'2013 年',capital:'1.2 亿元',staff:'650+ 人',output:'6 GW / 年',
+    tags:['热镀锌 65μm','UL2703','发电增益 15%','结构计算'],
+    certs:[['ISO 9001','质量体系'],['UL 2703','北美光伏支架认证'],['SGS','镀层与盐雾检测'],['CE','结构件认证']],
+    products:[
+      {name:'HS-平单轴跟踪支架',spec:'双面组件增益 12%-18% / 风载自锁',price:'¥0.42',unit:'/W'},
+      {name:'HS-热镀锌固定支架',spec:'锌层 ≥65μm / 抗风 45m/s',price:'¥0.18',unit:'/W'},
+      {name:'HS-大跨度柔性光伏支架',spec:'跨度 30-60m / 适配渔光、农光互补',price:'¥0.36',unit:'/W'}
+    ],
+    about:'恒晟光伏支架拥有热镀锌、冷弯成型与智能跟踪控制三大产线，配备结构工程师团队，可按项目地形、风压雪载提供定制化结构计算书与 BOM 优化。',
+    adv:['免费结构受力复核','盐雾 3000h 检测','发货按桩位分包','安装指导视频'],
+    reviews:[['鲁北农光互补项目','柔性支架大跨度方案节省基础成本约 20%。','4.8'],['西北地面电站','跟踪支架运行一年增发明显，回转机构故障率低。','4.7']]
+  },
+  {
+    id:'lz',name:'绿筑安装工程',short:'绿筑',cat:'施工团队',art:'build',
+    grad:['#166534','#4ADE80'],tag:'施工团队',
+    headline:'分布式光伏安装 · 屋顶勘察 / 支架安装 / 并网调试',
+    desc:'专注工商业与户用屋顶光伏安装施工，自有安装班组 60+，全国可调度',
+    loc:'广东 · 佛山',score:4.7,deals:'1.9亿+',resp:'18 分钟',rebuy:'61%',
+    founded:'2018 年',capital:'2000 万元',staff:'520+ 人',output:'年施工 800 MW',
+    tags:['自有安装班组','7 天进场','全国可调度','并网调试'],
+    certs:[['承装（修、试）','电力设施许可证四级'],['安全生产许可证','住建部门核发'],['ISO 9001','质量管理体系'],['高处作业资质','特种作业人员持证']],
+    products:[
+      {name:'LZ-工商业屋顶光伏安装',spec:'夹具 / 配重方案 / 防水质保 5 年 / 不影响生产',price:'¥0.32',unit:'/W'},
+      {name:'LZ-户用光伏安装套餐',spec:'勘察 + 安装 + 并网代办 / 3-5 天完工',price:'¥0.45',unit:'/W'},
+      {name:'LZ-组件拆装与移位改造',spec:'屋面翻新配合 / 电站技改 / 组件回收转运',price:'¥0.12',unit:'/W'}
+    ],
+    about:'绿筑安装工程是一支专注分布式光伏安装施工的专业队伍，拥有 60 余支自有安装班组，可按项目所在地就近调度，业务覆盖工商业厂房屋顶、公共建筑与户用光伏的安装、改造与并网调试。',
+    adv:['7 天内进场施工','安装工人持证上岗','屋面防水 5 年质保','施工保险全覆盖'],
+    reviews:[['佛山制造企业','2.4MW 屋顶项目 18 天完工，生产期间施工零干扰。','4.8'],['户用光伏经销商','安装规范美观，并网一次通过，业主好评很多。','4.7']]
+  }
+];
+
+/* ===================== SVG 图形库 ===================== */
+function icon(name){
+  const M={
+    sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    battery:'<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 10v4M6 10v4M10 10v4M14 10v4"/>',
+    wave:'<path d="M2 12h3l2-6 3 12 3-9 2 5 2-2h5"/>',
+    bolt:'<path d="M13 2 4 14h7l-1 8 10-12h-7l0-8Z" stroke-linejoin="round"/>',
+    wind:'<circle cx="12" cy="12" r="2"/><path d="M12 10V3M14 13l6 3.5M10 13l-6 3.5" stroke-linecap="round"/>',
+    atom:'<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="9" ry="4"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(120 12 12)"/>',
+    rack:'<path d="M3 20 10 5l11 15H3Z" stroke-linejoin="round"/><path d="M7 20 12 10l6 10M3 20h18"/>',
+    cable:'<path d="M4 8a8 8 0 0 1 16 0v2M4 12h16M4 16h16M6 20h12" stroke-linecap="round"/>',
+    cabinet:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 7h8M8 12h8M8 17h3"/><circle cx="16" cy="17" r="1"/>',
+    tool:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-2.5 2-2.5Z" stroke-linejoin="round"/>',
+    shield:'<path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/>',
+    pin:'<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/>',
+    star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1L12 2Z" fill="currentColor" stroke="none"/>',
+    build:'<path d="M3 17a9 9 0 0 1 18 0v2H3v-2Z" stroke-linejoin="round"/><path d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3M2 19h20" stroke-linecap="round"/>',
+    chevron:'<path d="m9 18 6-6-6-6" stroke-linecap="round"/>'
+  };
+  return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(M[name]||'')+'</svg>';
+}
+
+function artSvg(type,c1,c2){
+  const id='g'+Math.random().toString(36).slice(2,8);
+  const base='<svg viewBox="0 0 120 120" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient></defs><rect width="120" height="120" fill="url(#'+id+')"/>';
+  const shapes={
+    panel:'<g opacity=".22"><circle cx="98" cy="24" r="30" fill="#fff"/><circle cx="16" cy="108" r="26" fill="#fff"/></g><g transform="translate(14 30) skewX(-8)"><rect x="0" y="16" width="92" height="52" rx="4" fill="#0F2E2B" opacity=".55"/><g stroke="#A7F3D0" stroke-width="1.2" opacity=".85"><path d="M0 33h92M0 50h92M23 16v52M46 16v52M69 16v52"/></g><rect x="0" y="16" width="92" height="52" rx="4" fill="#fff" opacity=".12"/><path d="M46 68v18M34 86h24" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><circle cx="26" cy="22" r="9" fill="#FDE68A" opacity=".9"/>',
+    battery:'<g opacity=".18"><circle cx="100" cy="100" r="34" fill="#fff"/></g><rect x="28" y="20" width="64" height="82" rx="8" fill="#0B2A3A" opacity=".45"/><rect x="34" y="26" width="52" height="70" rx="5" fill="#fff" opacity=".14"/><g fill="#A5F3FC"><rect x="40" y="34" width="40" height="10" rx="2"/><rect x="40" y="48" width="40" height="10" rx="2"/><rect x="40" y="62" width="40" height="10" rx="2"/><rect x="40" y="76" width="40" height="10" rx="2"/></g><path d="M62 10h-6l-3 9h8l-4 9" stroke="#FEF08A" stroke-width="2.6" fill="none" stroke-linejoin="round"/>',
+    inverter:'<g opacity=".2"><circle cx="20" cy="20" r="24" fill="#fff"/><circle cx="104" cy="104" r="30" fill="#fff"/></g><rect x="22" y="26" width="76" height="68" rx="9" fill="#fff" opacity=".16" stroke="#fff" stroke-width="1.5"/><rect x="30" y="34" width="60" height="28" rx="4" fill="#1E1B4B" opacity=".55"/><path d="M36 52h8l5-11 6 17 6-13 5 7h18" fill="none" stroke="#C7D2FE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="40" cy="78" r="4" fill="#A5B4FC"/><circle cx="54" cy="78" r="4" fill="#fff" opacity=".7"/><rect x="70" y="74" width="18" height="8" rx="4" fill="#fff" opacity=".7"/>',
+    charger:'<g opacity=".2"><circle cx="98" cy="22" r="30" fill="#fff"/></g><rect x="36" y="16" width="48" height="88" rx="10" fill="#431407" opacity=".5"/><rect x="42" y="22" width="36" height="34" rx="5" fill="#1C1917" opacity=".65"/><path d="M63 27 53 41h7l-3 10 11-15h-7l2-9Z" fill="#FDE68A"/><path d="M48 66h24M48 75h18" stroke="#FED7AA" stroke-width="2.4" stroke-linecap="round"/><path d="M84 44c8 0 12 4 12 12v30" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="90" y="82" width="12" height="9" rx="3" fill="#fff"/>',
+    wind:'<g opacity=".18"><circle cx="96" cy="24" r="28" fill="#fff"/></g><path d="M58 46v60" stroke="#fff" stroke-width="5" stroke-linecap="round"/><g transform="translate(58 46)" fill="#fff" opacity=".9"><path d="M0 0 8-34c2-7 10-7 11 0L6 2Z"/><path d="M0 0 32 14c6 3 4 11-3 11L-2 6Z"/><path d="M0 0-30 16c-6 3-10-4-5-9L-5-3Z"/></g><circle cx="58" cy="46" r="6" fill="#BAE6FD"/><path d="M42 108h32" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
+    hydrogen:'<g opacity=".18"><circle cx="22" cy="98" r="28" fill="#fff"/></g><circle cx="62" cy="60" r="34" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/><ellipse cx="62" cy="60" rx="34" ry="14" fill="none" stroke="#DDD6FE" stroke-width="2"/><ellipse cx="62" cy="60" rx="34" ry="14" transform="rotate(60 62 60)" fill="none" stroke="#DDD6FE" stroke-width="2"/><ellipse cx="62" cy="60" rx="34" ry="14" transform="rotate(120 62 60)" fill="none" stroke="#DDD6FE" stroke-width="2"/><circle cx="62" cy="60" r="9" fill="#F5F3FF"/><text x="62" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="#5B21B6">H₂</text>',
+    rack:'<g opacity=".2"><circle cx="100" cy="24" r="26" fill="#fff"/></g><g stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"><path d="M16 92 46 34l58 58H16Z"/><path d="M30 92 50 56l24 36M46 34v58M74 92 66 76"/><path d="M12 92h96"/></g><rect x="36" y="42" width="18" height="12" transform="rotate(-24 36 42)" fill="#E2E8F0" opacity=".8"/>',
+    cable:'<g opacity=".2"><circle cx="20" cy="20" r="24" fill="#fff"/></g><circle cx="60" cy="62" r="32" fill="none" stroke="#fff" stroke-width="10" opacity=".55"/><circle cx="60" cy="62" r="20" fill="none" stroke="#FBCFE8" stroke-width="7"/><circle cx="60" cy="62" r="8" fill="#fff"/><path d="M84 84c12 8 18 6 22-4" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
+    ops:'<g opacity=".2"><circle cx="100" cy="22" r="28" fill="#fff"/></g><rect x="16" y="24" width="88" height="58" rx="7" fill="#0F172A" opacity=".35"/><path d="M28 64l11-13 9 7 11-16 10 11 10-6 11 11" fill="none" stroke="#99F6E4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="92" cy="68" r="11" fill="none" stroke="#fff" stroke-width="3.5"/><path d="M100 76l8 8" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="28" y="92" width="40" height="12" rx="3" fill="#fff" opacity=".3"/>',
+    build:'<g opacity=".2"><circle cx="98" cy="100" r="30" fill="#fff"/></g><path d="M24 34h74M60 34v66M32 100V76l14-9 14 9v24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 34v16" stroke="#FDE68A" stroke-width="3" stroke-linecap="round"/><rect x="88" y="50" width="16" height="11" rx="2" fill="#FDE68A"/><path d="M18 100h86" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M40 76l6-4 6 4v8H40z" fill="#fff" opacity=".5"/>'
+  };
+  return base+(shapes[type]||shapes.panel)+'</svg>';
+}
+
+/* ===================== 状态 ===================== */
+const state={view:'home',prev:'home',filter:'全部',supplier:null,detailTab:'products',favs:new Set(),inquiries:[],chat:[],slide:0,chatTimer:null};
+try{const f=JSON.parse(localStorage.getItem('lnc_favs')||'[]');f.forEach(x=>state.favs.add(x));}catch(e){}
+try{state.inquiries=JSON.parse(localStorage.getItem('lnc_inq')||'[]');}catch(e){}
+
+function saveState(){try{localStorage.setItem('lnc_favs',JSON.stringify([...state.favs]));localStorage.setItem('lnc_inq',JSON.stringify(state.inquiries));}catch(e){}}
+
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* ===================== 视图路由 ===================== */
+function go(view){
+  if(view!=='detail'&&view!=='search')state.prev=view;
+  state.view=view;
+  document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
+  document.getElementById('view-'+view).classList.remove('hidden');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.view===view));
+  document.getElementById('tabbar').style.display=(view==='detail'||view==='search')?'none':'flex';
+  window.scrollTo(0,0);
+  if(view==='chat'){renderChat();setTimeout(()=>document.getElementById('chat-body').scrollTop=99999,30);}
+}
+function back(){go(state.prev||'home');}
+
+/* ===================== 首页渲染 ===================== */
+function renderChips(){
+  const cats=['全部','组件','光伏设备','运维','施工团队'];
+  document.getElementById('home-chips').innerHTML=cats.map(c=>'<button class="chip '+(state.filter===c?'on':'')+'" onclick="filterHome(\''+c+'\')">'+c+'</button>').join('');
+}
+function filterHome(c,scroll){
+  state.filter=c;renderChips();renderHomeList();
+  if(scroll)document.getElementById('home-chips').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function supCard(s,kw){
+  const hl=(txt)=>kw?txt.replace(new RegExp('('+kw.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','g'),'<span style="color:var(--orange)">$1</span>'):txt;
+  return '<div class="sup-card" onclick="openDetail(\''+s.id+'\')">'+
+    '<div class="sup-thumb">'+artSvg(s.art,s.grad[0],s.grad[1])+'<span class="thumb-badge">'+s.tag+'</span></div>'+
+    '<div class="sup-info">'+
+      '<div class="sup-name"><span class="ellipsis">'+hl(s.name)+'</span><span class="badge power">'+s.tag+'</span></div>'+
+      '<div class="sup-desc">'+hl(s.desc)+'</div>'+
+      '<div class="tag-row">'+s.tags.slice(0,3).map(t=>'<span class="mini-tag">'+t+'</span>').join('')+'</div>'+
+      '<div class="loc">'+icon('pin').replace('width="20" height="20"','width="11" height="11"')+s.loc+' · 响应 '+s.resp+'</div>'+
+      '<div class="sup-meta"><div class="rating">'+icon('star').replace('width="20" height="20"','width="12" height="12"')+s.score.toFixed(1)+'<small>'+s.deals+' 成交</small></div><button class="ask-btn" onclick="askAIAboutSupplier(\''+s.id+'\',event)">AI 询价</button></div>'+
+    '</div></div>';
+}
+function renderHomeList(){
+  const list=state.filter==='全部'?SUPPLIERS:SUPPLIERS.filter(s=>s.cat===state.filter);
+  document.getElementById('home-list').innerHTML=list.length?list.map(s=>supCard(s)).join(''):'<div class="empty">暂无该板块供应商，试试 AI 客服帮您匹配</div>';
+  document.getElementById('home-count').textContent='共 '+list.length+' 家';
+}
+function doSearch(fromResult){
+  const kw=(fromResult?document.getElementById('result-search'):document.getElementById('home-search')).value.trim();
+  if(!kw){showToast('请输入搜索关键词');return;}
+  document.getElementById('result-search').value=kw;
+  document.getElementById('search-title').textContent='「'+kw+'」的搜索结果';
+  const list=SUPPLIERS.filter(s=>(s.name+s.desc+s.cat+s.loc+s.tags.join('')+s.products.map(p=>p.name).join('')).toLowerCase().includes(kw.toLowerCase()));
+  document.getElementById('search-list').innerHTML=list.length?list.map(s=>supCard(s,kw)).join(''):'<div class="empty">未找到相关供应商<br><br><button class="ask-btn" onclick="askAIWith(\'帮我找：'+kw+'\')">让 AI 客服帮我找</button></div>';
+  go('search');
+}
+
+/* ===================== Banner 轮播 ===================== */
+function initBanner(){
+  document.getElementById('banner-art-0').innerHTML=artSvg('panel','rgba(255,255,255,.16)','rgba(255,255,255,.02)');
+  document.getElementById('banner-art-1').innerHTML=artSvg('inverter','rgba(255,255,255,.16)','rgba(255,255,255,.02)');
+  document.getElementById('banner-art-2').innerHTML=artSvg('ops','rgba(255,255,255,.16)','rgba(255,255,255,.02)');
+  setInterval(()=>setSlide((state.slide+1)%3),4200);
+}
+function setSlide(n){
+  state.slide=n;
+  document.querySelectorAll('.banner').forEach((b,i)=>b.classList.toggle('on',i===n));
+  document.querySelectorAll('#banner-dots i').forEach((d,i)=>d.classList.toggle('on',i===n));
+}
+document.getElementById('banner-dots').addEventListener('click',e=>{if(e.target.tagName==='I')setSlide([...e.target.parentNode.children].indexOf(e.target));});
+
+/* ===================== 详情页 ===================== */
+function openDetail(id){
+  const s=SUPPLIERS.find(x=>x.id===id);if(!s)return;
+  state.supplier=s;state.detailTab='products';
+  document.getElementById('detail-hero-bg').innerHTML=artSvg(s.art,s.grad[0],s.grad[1]);
+  document.getElementById('d-hero-title').textContent=s.headline;
+  document.getElementById('d-hero-sub').textContent=s.loc+' · '+s.cat+'板块 · 平台实地核验';
+  document.getElementById('detail-main').innerHTML=
+    '<div class="d-shop-row"><div class="d-logo" style="background:linear-gradient(135deg,'+s.grad[0]+','+s.grad[1]+')">'+icon(CATS.find(c=>c.id===s.cat)?.ico||'sun')+'</div>'+
+      '<div style="flex:1;min-width:0"><div class="d-shop-name">'+s.name+'</div><div class="d-shop-sub"><span class="badge power">'+s.tag+'</span><span class="badge verify">'+icon('shield').replace('width="20" height="20"','width="10" height="10"')+' 平台核验</span><span>'+icon('star').replace('width="20" height="20"','width="11" height="11"')+' '+s.score.toFixed(1)+'</span></div></div></div>'+
+    '<div class="stat-row"><div class="stat"><b>'+s.deals+'</b><span>累计成交</span></div><div class="stat"><b>'+s.resp+'</b><span>平均响应</span></div><div class="stat"><b>'+s.rebuy+'</b><span>采购回头率</span></div></div>'+
+    '<div class="info-grid"><div class="info-cell"><label>成立时间</label><span>'+s.founded+'</span></div><div class="info-cell"><label>注册资本</label><span>'+s.capital+'</span></div><div class="info-cell"><label>员工规模</label><span>'+s.staff+'</span></div><div class="info-cell"><label>规模 / 产能</label><span>'+s.output+'</span></div></div>'+
+    '<div class="tag-row" style="margin-top:12px">'+s.tags.map(t=>'<span class="mini-tag" style="background:var(--orange-soft);color:#D94E00">'+t+'</span>').join('')+'</div>';
+  document.querySelectorAll('.detail-tab').forEach(t=>t.classList.toggle('on',t.dataset.tab==='products'));
+  renderDetailPanel();updateFavBtn();
+  go('detail');
+}
+function switchDetailTab(tab){
+  state.detailTab=tab;
+  document.querySelectorAll('.detail-tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===tab));
+  renderDetailPanel();
+}
+function renderDetailPanel(){
+  const s=state.supplier;if(!s)return;
+  const el=document.getElementById('detail-panel');
+  if(state.detailTab==='products'){
+    el.innerHTML='<div class="panel-h">主营产品 <span>共 '+s.products.length+' 款 · 支持非标定制</span></div>'+s.products.map(p=>
+      '<div class="prod-item"><div class="prod-img">'+artSvg(s.art,s.grad[0],s.grad[1])+'</div><div class="prod-body"><div class="prod-name">'+p.name+'</div><div class="prod-spec">'+p.spec+'</div><div class="prod-bottom"><div class="price">'+p.price+'<small>'+p.unit+'</small></div><button class="prod-ask" onclick="openInquiryModal(\''+p.name.replace(/'/g,'')+'\')">询价</button></div></div></div>').join('');
+  }else if(state.detailTab==='certs'){
+    el.innerHTML='<div class="panel-h">资质与认证 <span>平台已核验原件</span></div><div class="cert-grid">'+s.certs.map(c=>
+      '<div class="cert-item">'+icon('shield')+'<div><b>'+c[0]+'</b><span>'+c[1]+'</span></div></div>').join('')+'</div><div class="result-tip" style="margin-top:12px">平台已核验营业执照、工厂实拍、认证证书与近 12 个月履约记录，支持预约第三方实地验厂。</div>';
+  }else if(state.detailTab==='about'){
+    el.innerHTML='<div class="panel-h">企业介绍</div><div class="about-text"><p>'+s.about+'</p></div><div class="panel-h" style="margin-top:16px">服务保障</div><div class="adv-list">'+s.adv.map(a=>'<span class="adv">'+a+'</span>').join('')+'</div>';
+  }else{
+    el.innerHTML='<div class="panel-h">采购方评价 <span>来自平台真实交易</span></div>'+s.reviews.map(r=>
+      '<div class="review-item"><div class="review-top"><b>'+r[0]+'</b><span style="color:var(--orange);font-weight:700">'+r[2]+' 分</span></div><div class="review-txt">'+r[1]+'</div></div>').join('');
+  }
+}
+function toggleFav(){
+  const s=state.supplier;if(!s)return;
+  if(state.favs.has(s.id)){state.favs.delete(s.id);showToast('已取消收藏');}
+  else{state.favs.add(s.id);showToast('已收藏 '+s.name);}
+  saveState();updateFavBtn();
+}
+function updateFavBtn(){
+  const b=document.getElementById('d-fav-btn');if(!b||!state.supplier)return;
+  const on=state.favs.has(state.supplier.id);b.classList.toggle('on',on);b.querySelector('span').textContent=on?'已收藏':'收藏';
+}
+function openInquiryModal(product){
+  const s=state.supplier;if(!s)return;
+  document.getElementById('modal-title').textContent='向 '+s.name+' 询价';
+  document.getElementById('modal-body').innerHTML=
+    '<div class="result-tip">供应商 '+s.loc+' · 平均 '+s.resp+' 响应 · 平台交易保障</div>'+
+    '<div class="field"><label>意向产品</label><input id="inq-prod" value="'+(product||s.products[0].name)+'"></div>'+
+    '<div class="field"><label>预计采购量</label><input id="inq-qty" placeholder="如：50MW / 2MWh / 20 台"></div>'+
+    '<div class="field"><label>需求说明</label><textarea id="inq-note" placeholder="填写交付地点、并网要求、期望交期等"></textarea></div>'+
+    '<button class="modal-submit" onclick="submitInquiry()">提交询价单</button>';
+  document.getElementById('modal').classList.remove('hidden');
+}
+function closeModal(){document.getElementById('modal').classList.add('hidden');}
+function submitInquiry(){
+  const s=state.supplier;
+  const rec={supplier:s.name,id:s.id,prod:document.getElementById('inq-prod').value||s.products[0].name,qty:document.getElementById('inq-qty').value||'待确认',time:new Date().toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})};
+  state.inquiries.unshift(rec);saveState();closeModal();
+  showToast('询价单已发送，'+s.name+' 预计 '+s.resp+' 内响应');
+}
+
+/* ===================== AI 客服 ===================== */
+const QUICK_Q=['光伏组件怎么选型？','光伏设备采购清单','电站运维服务怎么选？','EPC 施工团队怎么选？','供应商资质如何核验？','询价与交期流程'];
+function initChat(){
+  state.chat=[{role:'ai',html:'<p class="line">您好，我是<b>绿能采 AI 采购助手</b> ⚡</p><p class="line">专注光伏领域四大板块：<b>光伏组件、光伏设备、运维服务、施工团队</b>，可以帮您：</p><ul><li>按项目场景 / 规模 / 预算推荐匹配供应商</li><li>对比产品参数与认证资质</li><li>生成询价清单、对接源头工厂与施工队伍</li></ul><p class="line" style="color:#86909C;font-size:11px;margin-top:8px">试试点击下方问题，或直接描述您的需求 👇</p>',cards:[]}];
+}
+function renderChat(){
+  const box=document.getElementById('chat-body');
+  let html='<div class="chat-time">今天 · 平台认证顾问为您服务</div>';
+  state.chat.forEach(m=>{
+    html+='<div class="msg-row '+(m.role==='me'?'me':'')+'">'+
+      '<div class="msg-av">'+(m.role==='me'?'我':'AI')+'</div>'+
+      '<div class="msg-content"><div class="bubble">'+m.html+(m.cards||[]).map(id=>{const s=SUPPLIERS.find(x=>x.id===id);return s?'<div class="rec-card" onclick="openDetail(\''+s.id+'\')"><div class="rec-thumb">'+artSvg(s.art,s.grad[0],s.grad[1])+'</div><div class="rec-info"><b>'+s.name+'</b><span>'+s.desc+'</span><span style="color:var(--orange)">★ '+s.score.toFixed(1)+' · '+s.loc+' · '+s.tag+'</span></div><span class="rec-go">详情 ›</span></div>':'';}).join('')+'</div></div></div>';
+  });
+  if(state.chatTimer)html+='<div class="msg-row"><div class="msg-av">AI</div><div class="bubble typing"><i></i><i></i><i></i></div></div>';
+  html+='<div class="quick-q">'+QUICK_Q.map(q=>'<button class="q-btn" onclick="sendQuick(\''+q+'\')">'+q+'</button>').join('')+'</div>';
+  box.innerHTML=html;
+  box.scrollTop=box.scrollHeight;
+}
+function sendQuick(q){document.getElementById('chat-input').value='';pushUser(q);}
+function sendMessage(){
+  const inp=document.getElementById('chat-input');const txt=inp.value.trim();
+  if(!txt){showToast('请输入您想咨询的问题');return;}
+  inp.value='';pushUser(txt);
+}
+function pushUser(text){
+  state.chat.push({role:'me',html:text.replace(/</g,'&lt;')});
+  state.chatTimer=true;renderChat();
+  setTimeout(()=>{
+    state.chatTimer=false;
+    const r=replyFor(text);
+    state.chat.push({role:'ai',html:r.html,cards:r.cards||[]});
+    renderChat();
+  },650+Math.random()*350);
+}
+function resetChat(){initChat();renderChat();showToast('已开启新的咨询');}
+function askAIWith(q){go('chat');setTimeout(()=>pushUser(q),120);}
+function askAIAboutSupplier(id,e){
+  if(e&&e.stopPropagation)e.stopPropagation();
+  const s=SUPPLIERS.find(x=>x.id===id);if(!s)return;
+  askAIWith('我想咨询 '+s.name+' 的报价与交期');
+}
+
+function replyFor(q){
+  const t=q.toLowerCase();
+  const has=(...keys)=>keys.some(k=>t.includes(k));
+  if(has('组件','topcon','hjt','异质结','背接触','硅片','bipv','电池板')){
+    return {html:'<p class="line"><b>光伏组件选型建议：</b></p><ul><li><b>大型地面电站</b>：优选 N 型 TOPCon 双面双玻 650W+，关注双面率与温度系数，约 ¥1.40-1.55/W</li><li><b>追求高功率 / 弱光</b>：可选 HJT 异质结 720W，双面率 90%，约 ¥1.55-1.70/W</li><li><b>工商业屋顶 / 异形屋面</b>：轻质柔性组件或 BIPV，兼顾承重与美观，约 ¥2.2-3.2/W</li><li><b>核验要点</b>：TÜV / CQC 认证、EL 全检、25 年线性功率质保</li></ul><p class="line">以下为平台核验的组件供应商，可直接发起询价：</p>',cards:['jy','yn']};
+  }
+  if(has('运维','巡检','清洗','热斑','隐裂','技改','检测','监控')){
+    return {html:'<p class="line"><b>光伏运维服务怎么选：</b></p><ul><li><b>整站托管</b>：选有智能监控平台 + 发电量保底条款的服务商，常见 ¥0.015-0.025/W·年</li><li><b>专项检测</b>：无人机红外巡检、EL 隐裂检测、IV 曲线测试，按 MW 计费</li><li><b>技改增效</b>：存量电站组串优化、逆变器替换、清洗机器人</li><li><b>核验要点</b>：电力设施许可证、TÜV 运维认证、故障响应时效承诺</li></ul><p class="line">推荐平台认证运维服务商：</p>',cards:['jn','al']};
+  }
+  if(has('设备','逆变器','支架','跟踪','线缆','电缆','汇流箱','组串','集中式')){
+    return {html:'<p class="line"><b>光伏设备采购清单（以 1MW 项目估算）：</b></p><ul><li><b>逆变器</b>：组串式 110kW 约 8-9 台，约 ¥0.28/W；集中式适合大型地面电站，约 ¥0.21/W</li><li><b>支架</b>：热镀锌固定支架约 ¥0.18/W，平单轴跟踪约 ¥0.42/W（可增益 12%-18%）</li><li><b>线缆</b>：PV1-F 光伏直流电缆 + 并网电缆，约 ¥0.12-0.18/W</li><li><b>核验要点</b>：CGC / TÜV 认证、IP 防护等级、质保年限</li></ul><p class="line">推荐平台认证设备供应商：</p>',cards:['vt','hs']};
+  }
+  if(has('施工','epc','总包','安装','建设','工程','班组','并网代办','屋顶')){
+    return {html:'<p class="line"><b>光伏施工团队怎么选：</b></p><ul><li><b>地面电站 / 农光渔光</b>：选具备电力工程施工总承包 + 承装（修、试）资质的 EPC 总包，重点看并网业绩</li><li><b>工商业屋顶</b>：看屋面防水质保（≥5 年）、能否不影响生产、进场周期</li><li><b>户用</b>：自有安装班组、持证上岗、并网代办</li><li><b>核验要点</b>：安全生产许可证、施工保险、节点验收与质保条款</li></ul><p class="line">推荐以下施工团队，可直接联系：</p>',cards:['zf','lz']};
+  }
+  if(has('资质','认证','核验','验厂','真假','靠谱','可靠')){
+    return {html:'<p class="line"><b>平台供应商核验机制（4 重保障）：</b></p><ul><li><b>证照核验</b>：营业执照、资质证书、ISO 体系证书原件比对</li><li><b>资质审查</b>：施工类核验电力工程总承包、承装（修、试）与安全生产许可证；产品类核验 TÜV / CQC / CGC</li><li><b>实地验厂</b>：可预约第三方机构核查产线、产能与品控，施工团队可查在建项目</li><li><b>履约记录</b>：成交、交期、采购回头率全量可追溯</li></ul><p class="line">详情页「资质认证」栏目可查看每家供应商的证书清单，也可点击卡片直接查看。</p>',cards:['jy','vt','jn']};
+  }
+  if(has('报价','价格','多少钱','询价','比价','成本','费用')){
+    return {html:'<p class="line"><b>获取精准报价的标准流程：</b></p><ul><li>① 提供需求板块（组件 / 设备 / 运维 / 施工）、规格、规模与交付地点</li><li>② 平台匹配 2-3 家认证供应商同步报价（30 分钟内响应）</li><li>③ 对比含税价、质保条款、工期与付款方式</li><li>④ 可预约样品检测、第三方验货或实地考察后再签约</li></ul><p class="line">您也可以点击供应商详情页底部的「联系供应商」发送询价单，或直接告诉我项目规模，我来帮您测算区间价。</p>',cards:['jy','vt','zf']};
+  }
+  if(has('交期','发货','物流','交付','周期','售后','质保','工期')){
+    return {html:'<p class="line"><b>交期与质保参考：</b></p><ul><li>组件 / 逆变器 / 支架：常规 7-15 天发货，定制组件 15-25 天</li><li>运维服务：签约后 3-7 天进场，故障 2 小时响应</li><li>施工：户用 3-5 天完工，工商业屋顶 15-30 天，地面电站按规模 3-8 个月</li><li>质保：组件 25 年功率质保、逆变器 5-10 年、支架 10 年、施工质保 2 年 + 屋面防水 5 年</li></ul><p class="line">平台订单支持履约节点跟踪与售后工单，需要我按您的并网时间倒排交付计划吗？</p>',cards:['jy','zf']};
+  }
+  if(has('推荐','哪个好','排名','靠谱','口碑','供应商','厂家','找')){
+    return {html:'<p class="line">按平台<b>成交额、响应效率、采购回头率与资质完整度</b>综合排序，四大板块各推荐一家高口碑认证供应商：</p>',cards:['jy','vt','jn','zf']};
+  }
+  return {html:'<p class="line">收到您的需求：「'+q.replace(/</g,'&lt;')+'」</p><p class="line">为了给您更准确的匹配，建议补充 <b>需求板块（组件 / 设备 / 运维 / 施工）、项目规模、应用场景、交付城市</b>。例如：「华东 20MW 工商业屋顶，需要 TOPCon 组件 + 逆变器 + 安装施工」。</p><p class="line">您也可以直接点击下方热门问题：</p><ul><li>光伏组件怎么选型？</li><li>光伏设备采购清单</li><li>电站运维服务怎么选？</li><li>EPC 施工团队怎么选？</li></ul>',cards:['jy','zf']};
+}
+
+/* ===================== 初始化 ===================== */
+renderChips();renderHomeList();initBanner();initChat();renderChat();
+document.getElementById('home-search').addEventListener('keydown',e=>{if(e.key==='Enter')doSearch();});
+document.getElementById('result-search').addEventListener('keydown',e=>{if(e.key==='Enter')doSearch(true);});
+document.getElementById('chat-input').addEventListener('keydown',e=>{if(e.key==='Enter')sendMessage();});
+</script>
+</body>
+</html>
